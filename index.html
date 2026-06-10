@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simon Alzate — Game Software Engineer</title>
+<meta name="description" content="Portfolio of Simon Alzate, Game Software Engineer specializing in gameplay and systems programming.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800;900&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --abyss:#0a0807;--ash:#13100b;--ash-2:#1b160f;
+  --grace:#c8a45c;--grace-deep:#9c7e3f;--ember:#ecc17e;
+  --parchment:#e2d7c0;--mist:#988f78;--blood:#7a2e23;
+  --line:rgba(200,164,92,.22);--line-soft:rgba(200,164,92,.10);
+  --panel:rgba(27,22,15,.55);--glow:rgba(236,193,126,.35);--shadow:rgba(0,0,0,.6);
+  --hero-veil:radial-gradient(140% 120% at 50% 118%, rgba(200,164,92,.20) 0%, rgba(200,164,92,.05) 30%, transparent 60%);
+  --bg-grad:radial-gradient(120% 90% at 50% -10%, #1a140c 0%, #0c0907 45%, #070504 100%);
+}
+[data-theme="light"]{
+  --abyss:#e7ddc6;--ash:#ded2b6;--ash-2:#d4c6a4;
+  --grace:#8a6a25;--grace-deep:#6e521a;--ember:#a07c2e;
+  --parchment:#382e1c;--mist:#6f6244;--blood:#7a2e23;
+  --line:rgba(110,82,26,.30);--line-soft:rgba(110,82,26,.14);
+  --panel:rgba(231,221,198,.62);--glow:rgba(138,106,37,.28);--shadow:rgba(80,60,20,.22);
+  --hero-veil:radial-gradient(140% 120% at 50% 118%, rgba(138,106,37,.24) 0%, rgba(138,106,37,.06) 32%, transparent 62%);
+  --bg-grad:radial-gradient(120% 90% at 50% -10%, #efe7d2 0%, #e4d9bf 45%, #d8caa8 100%);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg-grad) fixed;color:var(--parchment);
+  font-family:"EB Garamond",Georgia,serif;font-size:20px;line-height:1.72;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;transition:background .8s ease,color .8s ease;
+}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;
+  background:radial-gradient(120% 100% at 50% 0%,transparent 55%,rgba(0,0,0,.55) 100%);opacity:.9;transition:opacity .8s ease}
+[data-theme="light"] body::before{background:radial-gradient(120% 100% at 50% 0%,transparent 60%,rgba(90,68,24,.18) 100%)}
+canvas#embers{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+.display{font-family:"Cinzel",serif;letter-spacing:.06em}
+.eyebrow{font-family:"Cinzel",serif;font-size:.82rem;font-weight:600;letter-spacing:.4em;text-transform:uppercase;color:var(--grace);display:inline-flex;align-items:center;gap:.9rem}
+.eyebrow .num{color:var(--grace-deep)}
+.eyebrow .sw{width:20px;height:20px;color:var(--grace-deep)}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1160px;margin:0 auto;padding:0 30px;position:relative;z-index:2}
+
+#progress{position:fixed;top:0;left:0;height:2px;width:0;z-index:60;background:linear-gradient(90deg,var(--grace-deep),var(--ember));box-shadow:0 0 10px var(--glow)}
+
+header{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;
+  padding:20px 30px;background:linear-gradient(180deg,rgba(7,5,4,.82),transparent);backdrop-filter:blur(2px);transition:padding .4s ease,background .4s ease}
+[data-theme="light"] header{background:linear-gradient(180deg,rgba(231,221,198,.85),transparent)}
+header.shrink{padding:13px 30px;background:rgba(7,5,4,.92);border-bottom:1px solid var(--line-soft)}
+[data-theme="light"] header.shrink{background:rgba(231,221,198,.94)}
+.brand{font-family:"Cinzel",serif;font-weight:700;letter-spacing:.22em;font-size:1.02rem;color:var(--parchment)}
+.brand b{color:var(--grace)}
+nav.links{display:flex;align-items:center;gap:32px}
+nav.links a{font-family:"Cinzel",serif;font-size:.78rem;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--mist);position:relative;padding:4px 0;transition:color .3s}
+nav.links a::after{content:"";position:absolute;left:0;bottom:-2px;width:0;height:1px;background:var(--grace);transition:width .35s ease}
+nav.links a:hover,nav.links a.active{color:var(--parchment)}
+nav.links a:hover::after,nav.links a.active::after{width:100%}
+.theme-toggle{width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:var(--panel);color:var(--grace);cursor:pointer;display:grid;place-items:center;transition:transform .5s ease,border-color .3s,background .3s}
+.theme-toggle:hover{border-color:var(--grace);transform:rotate(40deg)}
+.theme-toggle svg{width:19px;height:19px}
+.menu-btn{display:none;background:none;border:none;color:var(--grace);cursor:pointer}
+.menu-btn svg{width:28px;height:28px}
+
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;padding:130px 28px 90px}
+.hero .grace{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);width:min(760px,94vw);height:420px;pointer-events:none;background:var(--hero-veil);filter:blur(6px);animation:gracePulse 6s ease-in-out infinite}
+@keyframes gracePulse{0%,100%{opacity:.7;transform:translateX(-50%) scale(1)}50%{opacity:1;transform:translateX(-50%) scale(1.06)}}
+#sword3d{width:min(440px,82vw);height:min(440px,52vh);position:relative;margin-bottom:6px;cursor:grab}
+#sword3d:active{cursor:grabbing}
+.seal-fallback{width:78px;height:78px;color:var(--grace);margin-bottom:24px}
+.hero h1{font-family:"Cinzel",serif;font-weight:800;font-size:clamp(3rem,11vw,7.6rem);line-height:.98;letter-spacing:.07em;
+  background:linear-gradient(180deg,var(--ember) 0%,var(--grace) 45%,var(--grace-deep) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 30px var(--glow))}
+.hero h1 .a{display:inline-block;opacity:0;transform:translateY(22px)}
+.hero .role{margin-top:24px;font-family:"Cinzel",serif;font-weight:500;font-size:clamp(.9rem,2.6vw,1.18rem);letter-spacing:.4em;text-transform:uppercase;color:var(--mist);opacity:0;transform:translateY(14px)}
+.hero .tagline{margin-top:28px;max-width:680px;font-size:1.32rem;font-style:italic;color:var(--parchment);opacity:0;transform:translateY(14px)}
+.hero .cta{margin-top:44px;display:flex;gap:18px;flex-wrap:wrap;justify-content:center;opacity:0;transform:translateY(14px)}
+.btn{font-family:"Cinzel",serif;font-size:.8rem;font-weight:600;letter-spacing:.22em;text-transform:uppercase;padding:16px 32px;border:1px solid var(--grace);color:var(--grace);background:transparent;position:relative;overflow:hidden;cursor:pointer;transition:color .4s ease;display:inline-flex;align-items:center;gap:10px}
+.btn span{position:relative;z-index:2;display:inline-flex;align-items:center;gap:10px}
+.btn svg{width:16px;height:16px}
+.btn::before{content:"";position:absolute;inset:0;background:var(--grace);transform:scaleX(0);transform-origin:left;transition:transform .42s cubic-bezier(.7,0,.2,1);z-index:1}
+.btn:hover{color:var(--abyss)}
+.btn:hover::before{transform:scaleX(1)}
+.btn.ghost{border-color:var(--line)}
+
+.stat-strip{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 0;margin-top:60px;opacity:0;transform:translateY(14px);width:100%;max-width:880px}
+.stat{flex:1;min-width:160px;padding:0 18px;border-left:1px solid var(--line-soft);text-align:center}
+.stat:first-child{border-left:none}
+.stat .n{font-family:"Cinzel",serif;font-size:2.7rem;font-weight:800;color:var(--grace);line-height:1;filter:drop-shadow(0 0 14px var(--glow))}
+.stat .l{margin-top:8px;font-family:"Cinzel",serif;font-size:.66rem;letter-spacing:.22em;text-transform:uppercase;color:var(--mist)}
+.scroll-hint{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);color:var(--mist);font-size:.66rem;letter-spacing:.34em;font-family:"Cinzel",serif;text-transform:uppercase;opacity:0;animation:hintIn 1s ease 3.4s forwards}
+.scroll-hint i{display:block;width:1px;height:36px;margin:10px auto 0;background:linear-gradient(var(--grace),transparent);animation:hintLine 2.2s ease-in-out infinite}
+@keyframes hintIn{to{opacity:.7}}
+@keyframes hintLine{0%,100%{transform:scaleY(.4);opacity:.3;transform-origin:top}50%{transform:scaleY(1);opacity:1;transform-origin:top}}
+
+.divider{display:flex;align-items:center;justify-content:center;gap:18px;margin:0 auto;max-width:540px;color:var(--grace)}
+.divider .rule{height:1px;flex:1;background:linear-gradient(90deg,transparent,var(--line),transparent)}
+.divider svg{width:42px;height:42px;opacity:.85}
+
+section{padding:120px 0;position:relative;z-index:2}
+.sec-head{margin-bottom:58px}
+.sec-head h2{font-family:"Cinzel",serif;font-weight:700;font-size:clamp(2.2rem,5.5vw,3.5rem);letter-spacing:.05em;margin-top:18px;color:var(--parchment)}
+.lead{max-width:680px;font-size:1.38rem;line-height:1.82;color:var(--parchment)}
+.lead .drop{font-family:"Cinzel",serif;float:left;font-size:3.8rem;line-height:.82;padding:8px 16px 0 0;color:var(--grace)}
+.lead em{color:var(--ember);font-style:italic}
+
+.about-grid{display:grid;grid-template-columns:1.4fr .9fr;gap:56px;align-items:start}
+.creed{border-left:1px solid var(--line);padding-left:28px}
+.creed h3{font-family:"Cinzel",serif;font-size:.78rem;letter-spacing:.32em;text-transform:uppercase;color:var(--grace);margin-bottom:18px}
+.creed ul{list-style:none}
+.creed li{padding:11px 0;border-bottom:1px solid var(--line-soft);display:flex;justify-content:space-between;gap:14px;font-size:1.05rem}
+.creed li span:last-child{color:var(--mist);text-align:right}
+
+.skill-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(258px,1fr));gap:22px}
+.skill-card{background:var(--panel);border:1px solid var(--line-soft);padding:30px 28px 32px;position:relative;transition:transform .4s cubic-bezier(.2,.7,.2,1),border-color .4s,box-shadow .4s;overflow:hidden}
+.skill-card::before{content:"";position:absolute;top:0;left:0;width:100%;height:2px;background:linear-gradient(90deg,transparent,var(--grace),transparent);transform:scaleX(0);transition:transform .5s ease}
+.skill-card:hover{transform:translateY(-6px);border-color:var(--line);box-shadow:0 18px 44px -22px var(--shadow)}
+.skill-card:hover::before{transform:scaleX(1)}
+.skill-card .ico{width:32px;height:32px;color:var(--grace);margin-bottom:18px}
+.skill-card h3{font-family:"Cinzel",serif;font-size:.88rem;letter-spacing:.24em;text-transform:uppercase;color:var(--parchment);margin-bottom:18px}
+.tags{display:flex;flex-wrap:wrap;gap:9px}
+.tag{font-size:.9rem;letter-spacing:.04em;padding:6px 14px;border:1px solid var(--line);border-radius:2px;color:var(--mist);background:rgba(0,0,0,.18);transition:color .3s,border-color .3s,background .3s}
+[data-theme="light"] .tag{background:rgba(110,82,26,.06)}
+.skill-card:hover .tag{color:var(--parchment)}
+
+.proj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:24px;perspective:1200px}
+.proj{display:block;background:var(--panel);border:1px solid var(--line-soft);padding:32px 30px 30px;position:relative;overflow:hidden;transform-style:preserve-3d;transition:border-color .4s ease,box-shadow .4s ease}
+.proj .glare{position:absolute;inset:0;background:radial-gradient(circle at var(--mx,50%) var(--my,0%),rgba(236,193,126,.16),transparent 55%);opacity:0;transition:opacity .4s ease;pointer-events:none}
+.proj:hover{border-color:var(--line);box-shadow:0 26px 60px -30px var(--shadow)}
+.proj:hover .glare{opacity:1}
+.proj .ph{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:14px}
+.proj .sw{width:30px;height:30px;color:var(--grace);flex-shrink:0;transition:transform .5s ease}
+.proj:hover .sw{transform:rotate(45deg) scale(1.1)}
+.proj h3{font-family:"Cinzel",serif;font-size:1.34rem;letter-spacing:.03em;color:var(--parchment)}
+.proj p{color:var(--mist);font-size:1.02rem;margin:6px 0 20px;min-height:48px}
+.proj .pf{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:16px;border-top:1px solid var(--line-soft)}
+.proj .lang{display:flex;align-items:center;gap:9px;font-size:.86rem;color:var(--grace);font-family:"Cinzel",serif;letter-spacing:.08em}
+.proj .lang i{width:9px;height:9px;border:1px solid var(--grace);transform:rotate(45deg);display:inline-block}
+.proj .go{font-family:"Cinzel",serif;font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--mist);display:inline-flex;align-items:center;gap:7px;transition:color .3s,gap .3s}
+.proj:hover .go{color:var(--grace);gap:11px}
+.proj .go svg{width:14px;height:14px}
+.proj-foot{display:flex;justify-content:center;margin-top:44px}
+
+.timeline{position:relative;padding-left:40px}
+.timeline::before{content:"";position:absolute;left:9px;top:6px;bottom:6px;width:1px;background:linear-gradient(var(--grace),var(--line-soft))}
+.entry{position:relative;padding:0 0 54px}
+.entry:last-child{padding-bottom:0}
+.entry .node{position:absolute;left:-36px;top:4px;width:19px;height:19px;color:var(--grace)}
+.entry .meta{font-family:"Cinzel",serif;font-size:.72rem;letter-spacing:.26em;text-transform:uppercase;color:var(--grace-deep);margin-bottom:8px}
+.entry h3{font-family:"Cinzel",serif;font-size:1.46rem;letter-spacing:.03em;color:var(--parchment);margin-bottom:4px}
+.entry .org{color:var(--grace);font-style:italic;font-size:1.14rem;margin-bottom:16px}
+.entry ul{list-style:none}
+.entry li{position:relative;padding-left:30px;margin-bottom:11px;font-size:1.12rem;color:var(--parchment)}
+.entry li .sw{position:absolute;left:0;top:.34em;width:17px;height:17px;color:var(--grace);opacity:.8}
+
+.edu{display:flex;gap:28px;align-items:flex-start;background:var(--panel);border:1px solid var(--line-soft);padding:38px 36px;max-width:800px}
+.edu .crest{width:50px;height:50px;color:var(--grace);flex-shrink:0}
+.edu h3{font-family:"Cinzel",serif;font-size:1.3rem;letter-spacing:.03em;color:var(--parchment)}
+.edu .org{color:var(--grace);font-style:italic;margin:5px 0 9px;font-size:1.1rem}
+.edu p{color:var(--mist);font-size:1.06rem}
+
+.contact{text-align:center}
+.contact h2{font-family:"Cinzel",serif;font-weight:800;font-size:clamp(2.4rem,6.5vw,4rem);letter-spacing:.06em;background:linear-gradient(180deg,var(--ember),var(--grace-deep));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:22px}
+.contact p{max-width:560px;margin:0 auto 42px;font-size:1.32rem;font-style:italic;color:var(--parchment)}
+.contact .links{display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
+
+footer{padding:50px 0 64px;text-align:center;border-top:1px solid var(--line-soft);margin-top:44px}
+footer .divider{margin-bottom:26px}
+footer p{font-family:"Cinzel",serif;font-size:.72rem;letter-spacing:.26em;text-transform:uppercase;color:var(--mist)}
+footer .small{margin-top:11px;letter-spacing:.1em;font-family:"EB Garamond",serif;font-style:italic;text-transform:none;font-size:1rem}
+
+.to-top{position:fixed;right:26px;bottom:26px;z-index:55;width:50px;height:50px;border:1px solid var(--line);border-radius:50%;background:var(--panel);color:var(--grace);display:grid;place-items:center;cursor:pointer;opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .4s,visibility .4s,transform .4s,border-color .3s}
+.to-top.show{opacity:1;visibility:visible;transform:none}
+.to-top:hover{border-color:var(--grace)}
+.to-top svg{width:20px;height:20px}
+
+.wisp{position:fixed;top:0;left:0;width:9px;height:9px;border-radius:50%;background:var(--ember);box-shadow:0 0 14px 3px var(--glow);pointer-events:none;z-index:70;transform:translate(-50%,-50%);transition:opacity .3s}
+.reveal{opacity:0;transform:translateY(36px);transition:opacity 1s cubic-bezier(.2,.7,.2,1),transform 1s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.reveal.d1{transition-delay:.1s}.reveal.d2{transition-delay:.2s}.reveal.d3{transition-delay:.3s}.reveal.d4{transition-delay:.4s}.reveal.d5{transition-delay:.5s}
+
+#veil{position:fixed;inset:0;z-index:100;background:#050403;display:grid;place-items:center;transition:opacity 1.3s ease 1.4s,visibility 0s linear 2.7s}
+#veil.gone{opacity:0;visibility:hidden}
+#veil .words{font-family:"Cinzel",serif;letter-spacing:.4em;text-transform:uppercase;font-size:.86rem;color:var(--grace);opacity:0;animation:veilTxt 2.6s ease forwards}
+@keyframes veilTxt{0%{opacity:0;letter-spacing:.7em}24%{opacity:.9}68%{opacity:.9}100%{opacity:0;letter-spacing:.4em}}
+
+@media(max-width:860px){
+  body{font-size:18px}
+  nav.links{position:fixed;inset:0 0 0 auto;width:min(80vw,330px);flex-direction:column;justify-content:center;gap:34px;background:rgba(7,5,4,.97);transform:translateX(100%);transition:transform .5s cubic-bezier(.6,0,.2,1);border-left:1px solid var(--line)}
+  [data-theme="light"] nav.links{background:rgba(225,214,189,.98)}
+  nav.links.open{transform:none}
+  nav.links a{font-size:.96rem}
+  .menu-btn{display:block;z-index:60}
+  .about-grid{grid-template-columns:1fr;gap:38px}
+  .creed{border-left:none;border-top:1px solid var(--line);padding:26px 0 0}
+  section{padding:88px 0}
+  .edu{flex-direction:column;gap:18px}
+  .stat{border-left:none;min-width:130px}
+  .stat .n{font-size:2.2rem}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .reveal,.hero .a,.hero .role,.hero .tagline,.hero .cta,.stat-strip{opacity:1!important;transform:none!important}
+  #veil{display:none}.wisp{display:none}
+}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="veil"><div class="words">Lost grace, beckoning</div></div>
+<canvas id="embers"></canvas>
+<div class="wisp" id="wisp" style="opacity:0"></div>
+
+<header id="header">
+  <a href="#top" class="brand">SIMON <b>ALZATE</b></a>
+  <nav class="links" id="nav">
+    <a href="#about">About</a>
+    <a href="#skills">Skills</a>
+    <a href="#projects">Projects</a>
+    <a href="#experience">Experience</a>
+    <a href="#education">Education</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <div style="display:flex;align-items:center;gap:14px">
+    <button class="theme-toggle" id="theme" aria-label="Toggle parchment / dark mode">
+      <svg id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+    </button>
+    <button class="menu-btn" id="menu" aria-label="Open menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero" id="hero">
+    <div class="grace"></div>
+    <div id="sword3d"></div>
+    <svg class="seal-fallback" id="seal" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.3" style="display:none">
+      <circle cx="32" cy="32" r="22"/><circle cx="32" cy="32" r="6"/>
+      <path d="M32 4v8M32 52v8M4 32h8M52 32h8M13 13l6 6M45 45l6 6M51 13l-6 6M19 45l-6 6"/>
+    </svg>
+    <h1 class="display" id="name" aria-label="Simon Alzate"></h1>
+    <p class="role" id="role">Game Software Engineer &nbsp;·&nbsp; Gameplay &amp; Systems</p>
+    <p class="tagline" id="tag">Forging the systems that hold a world together — from death loops to save shrines, written to endure.</p>
+    <div class="cta" id="cta">
+      <a href="#projects" class="btn"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/></svg>View Relics</span></a>
+      <a href="#contact" class="btn ghost"><span>Send Word</span></a>
+    </div>
+    <div class="stat-strip" id="stats">
+      <div class="stat"><div class="n" data-target="2">0</div><div class="l">Titles Shipped</div></div>
+      <div class="stat"><div class="n" data-target="7">0</div><div class="l">Systems Forged</div></div>
+      <div class="stat"><div class="n" data-target="6">0</div><div class="l">Code Repositories</div></div>
+      <div class="stat"><div class="n" data-target="2">0</div><div class="l">Engines Wielded</div></div>
+    </div>
+    <div class="scroll-hint">Descend<i></i></div>
+  </section>
+
+  <section id="about">
+    <div class="wrap">
+      <div class="divider reveal"><span class="rule"></span><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M20 3v34M3 20h34M20 8l5 12-5 12-5-12z"/></svg><span class="rule"></span></div>
+      <div class="sec-head reveal" style="margin-top:50px">
+        <span class="eyebrow"><span class="num">I</span><svg class="sw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/></svg> The Tarnished</span>
+        <h2>About</h2>
+      </div>
+      <div class="about-grid">
+        <p class="lead reveal d1"><span class="drop">A</span> motivated game developer drawn to the craft of systems — the unseen scaffolding that turns mechanics into worlds. I build with <em>efficiency and disciplined time management</em>, thrive inside large and complex codebases, and bring forward-thinking strategy and steady leadership to a team. Equal parts engineer and collaborator, comfortable trading ideas with artists and designers until the work feels right.</p>
+        <div class="creed reveal d2">
+          <h3>Standing</h3>
+          <ul>
+            <li><span>Role</span><span>Gameplay &amp; Systems Engineer</span></li>
+            <li><span>Base</span><span>C / C++ · C#</span></li>
+            <li><span>Tongues</span><span>English · Spanish</span></li>
+            <li><span>Schooling</span><span>Full Sail University</span></li>
+            <li><span>Status</span><span>Open to the call</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="skills">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="eyebrow"><span class="num">II</span><svg class="sw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/></svg> The Arsenal</span>
+        <h2>Skills &amp; Tools</h2>
+      </div>
+      <div class="skill-grid">
+        <div class="skill-card reveal d1">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="m8 9-4 3 4 3M16 9l4 3-4 3M14 5l-4 14"/></svg>
+          <h3>Languages</h3>
+          <div class="tags"><span class="tag">C++</span><span class="tag">C</span><span class="tag">C#</span></div>
+        </div>
+        <div class="skill-card reveal d2">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 7l9-4 9 4-9 4-9-4Z"/><path d="M3 12l9 4 9-4M3 17l9 4 9-4"/></svg>
+          <h3>Engines</h3>
+          <div class="tags"><span class="tag">Unreal Engine 4</span><span class="tag">Unity</span><span class="tag">Unreal Blueprints</span></div>
+        </div>
+        <div class="skill-card reveal d3">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>
+          <h3>Tools &amp; Workflow</h3>
+          <div class="tags"><span class="tag">Visual Studio 2019</span><span class="tag">Perforce (P4V)</span><span class="tag">TortoiseGit</span><span class="tag">Trello</span><span class="tag">MS Office</span></div>
+        </div>
+        <div class="skill-card reveal d4">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 7h16M4 12h10M4 17h7"/><path d="M16 14l4 4M20 14l-4 4"/></svg>
+          <h3>Spoken</h3>
+          <div class="tags"><span class="tag">English</span><span class="tag">Spanish</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="eyebrow"><span class="num">III</span><svg class="sw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/></svg> The Relics</span>
+        <h2>Projects</h2>
+      </div>
+      <div class="proj-grid" id="projGrid">
+        <a class="proj reveal d1" href="https://github.com/SimonAlz/Darkcrest" target="_blank" rel="noopener">
+          <span class="glare"></span>
+          <div class="ph"><h3>Darkcrest</h3><svg class="sw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/></svg></div>
+          <p>A game built in Unity — gameplay and systems brought together into a playable whole.</p>
+          <div class="pf"><span class="lang"><i></i>C# · Unity</span><span class="go">Open Repo<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17 17 7M9 7h8v8"/></svg></span></div>
+        </a>
+        <a class="proj reveal d2" href="https://github.com/SimonAlz/Path-Planner" target="_blank" rel="noopener">
+          <span class="glare"></span>
+          <div class="ph"><h3>Path-Planner</h3><svg class="sw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/></svg></div>
+          <p>A C++ pathfinding project — navigation and route planning across a traversable space.</p>
+          <div class="pf"><span class="lang"><i></i>C++</span><span class="go">Open Repo<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17 17 7M9 7h8v8"/></svg></span></div>
+        </a>
+        <a class="proj reveal d3" href="https://github.com/SimonAlz/DEV4-LevelRenderer" target="_blank" rel="noopener">
+          <span class="glare"></span>
+          <div class="ph"><h3>Level Renderer</h3><svg class="sw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/></svg></div>
+          <p>A C++ graphics project rendering level geometry — low-level rendering and the pipeline behind it.</p>
+          <div class="pf"><span class="lang"><i></i>C++</span><span class="go">Open Repo<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17 17 7M9 7h8v8"/></svg></span></div>
+        </a>
+        <a class="proj reveal d4" href="https://github.com/SimonAlz/MarioLostLevels" target="_blank" rel="noopener">
+          <span class="glare"></span>
+          <div class="ph"><h3>Mario Lost Levels</h3><svg class="sw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/></svg></div>
+          <p>An early platformer build — a side-scrolling game project and one of my first ventures into game-making.</p>
+          <div class="pf"><span class="lang"><i></i>Game</span><span class="go">Open Repo<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17 17 7M9 7h8v8"/></svg></span></div>
+        </a>
+        <a class="proj reveal d5" href="https://github.com/SimonAlz/Blackjack" target="_blank" rel="noopener">
+          <span class="glare"></span>
+          <div class="ph"><h3>Blackjack</h3><svg class="sw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/></svg></div>
+          <p>A playable Blackjack game — card logic, scoring, and the rules of the table in code.</p>
+          <div class="pf"><span class="lang"><i></i>Game</span><span class="go">Open Repo<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17 17 7M9 7h8v8"/></svg></span></div>
+        </a>
+      </div>
+      <div class="proj-foot reveal">
+        <a href="https://github.com/SimonAlz" target="_blank" rel="noopener" class="btn"><span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.09.68-.22.68-.49v-1.72c-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05a9.3 9.3 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.35 4.8-4.58 5.05.36.32.68.94.68 1.9v2.82c0 .27.18.59.69.49A10.26 10.26 0 0 0 22 12.25C22 6.58 17.52 2 12 2Z"/></svg>View All On GitHub</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section id="experience">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="eyebrow"><span class="num">IV</span><svg class="sw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/></svg> The Chronicle</span>
+        <h2>Experience</h2>
+      </div>
+      <div class="timeline">
+        <div class="entry reveal d1">
+          <svg class="node" viewBox="0 0 19 19" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M9.5 1l2.2 5.5 5.8.5-4.4 3.8 1.4 5.7L9.5 19l-5-2.5 1.4-5.7L1.5 7l5.8-.5z"/></svg>
+          <div class="meta">November 2022 — May 2024</div>
+          <h3>Game Software Engineer</h3>
+          <div class="org">King Show Games</div>
+          <ul>
+            <li><svg class="sw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/></svg>Designed and implemented core gameplay mechanics, ensuring seamless player interaction and optimized performance.</li>
+            <li><svg class="sw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/></svg>Profiled and tuned code to deliver smooth gameplay across varied platforms and hardware.</li>
+            <li><svg class="sw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/></svg>Took part in daily stand-ups and code reviews, working cross-functionally with artists and designers.</li>
+            <li><svg class="sw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/></svg>Identified, reproduced, and resolved defects alongside testers to ship polished builds.</li>
+            <li><svg class="sw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/></svg>Helped launch the translated releases of two highly regarded titles.</li>
+          </ul>
+        </div>
+        <div class="entry reveal d2">
+          <svg class="node" viewBox="0 0 19 19" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M9.5 1l2.2 5.5 5.8.5-4.4 3.8 1.4 5.7L9.5 19l-5-2.5 1.4-5.7L1.5 7l5.8-.5z"/></svg>
+          <div class="meta">April 2022 — July 2022</div>
+          <h3>Level Design, Gameplay &amp; UI Programming</h3>
+          <div class="org">Lord of Kings</div>
+          <ul>
+            <li><svg class="sw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/></svg>Built a wide range of gameplay systems — death, quests, currency, checkpoints, saving, interactions, and healing.</li>
+            <li><svg class="sw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/></svg>Designed and developed the full UI, shop functionality, and game progression, plus level design work.</li>
+            <li><svg class="sw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/></svg>Debugged and polished mechanics to meet the team's gameplay expectations.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="education">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <span class="eyebrow"><span class="num">V</span><svg class="sw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/></svg> The Schooling</span>
+        <h2>Education</h2>
+      </div>
+      <div class="edu reveal d1">
+        <svg class="crest" viewBox="0 0 50 50" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M25 5l21 9-21 9L4 14z"/><path d="M12 18v10c0 5 26 5 26 0V18M46 14v10"/></svg>
+        <div>
+          <h3>Bachelor's Degree — Game Development</h3>
+          <div class="org">Full Sail University</div>
+          <p>2020 — 2022 · A focused course of study in the systems, programming, and craft behind interactive games.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="contact">
+    <div class="wrap">
+      <div class="divider reveal"><span class="rule"></span><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="20" cy="20" r="6"/><path d="M20 2v8M20 30v8M2 20h8M30 20h8"/></svg><span class="rule"></span></div>
+      <div class="reveal d1" style="margin-top:52px">
+        <span class="eyebrow" style="justify-content:center"><span class="num">VI</span><svg class="sw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/></svg> The Summons</span>
+        <h2 style="margin-top:18px">Send Word</h2>
+        <p>Have a world that needs its systems built? I'm open to the call — let's talk.</p>
+        <div class="links">
+          <a href="mailto:simonalzate992@gmail.com" class="btn"><span>Email</span></a>
+          <a href="https://linkedin.com/in/simonalzate" target="_blank" rel="noopener" class="btn ghost"><span>LinkedIn</span></a>
+          <a href="https://github.com/SimonAlz" target="_blank" rel="noopener" class="btn ghost"><span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.09.68-.22.68-.49v-1.72c-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05a9.3 9.3 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.35 4.8-4.58 5.05.36.32.68.94.68 1.9v2.82c0 .27.18.59.69.49A10.26 10.26 0 0 0 22 12.25C22 6.58 17.52 2 12 2Z"/></svg>GitHub</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="divider"><span class="rule"></span><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M20 4l4 12 12 4-12 4-4 12-4-12-12-4 12-4z"/></svg><span class="rule"></span></div>
+    <p>Simon Alzate — Game Software Engineer</p>
+    <p class="small">simonalzate992@gmail.com</p>
+  </div>
+</footer>
+
+<button class="to-top" id="toTop" aria-label="Return to top">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  "use strict";
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var root = document.documentElement;
+
+  window.addEventListener("load", function(){
+    var v = document.getElementById("veil");
+    if(reduce){ v.classList.add("gone"); return; }
+    setTimeout(function(){ v.classList.add("gone"); }, 100);
+  });
+
+  var name = "SIMON ALZATE", el = document.getElementById("name");
+  name.split("").forEach(function(ch){
+    var s = document.createElement("span");
+    s.className = "a"; s.textContent = ch === " " ? "\u00A0" : ch; el.appendChild(s);
+  });
+  var base = reduce ? 0 : 1.6;
+  if(reduce){
+    document.querySelectorAll(".hero .a").forEach(function(a){a.style.opacity=1;a.style.transform="none";});
+    ["role","tag","cta","stats"].forEach(function(id){var n=document.getElementById(id);if(n){n.style.opacity=1;n.style.transform="none";}});
+  } else {
+    document.querySelectorAll(".hero .a").forEach(function(a,i){
+      a.style.transition="opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1)";
+      a.style.transitionDelay=(base + i*0.05)+"s";
+      requestAnimationFrame(function(){ a.style.opacity=1; a.style.transform="none"; });
+    });
+    [["role",.7],["tag",.9],["cta",1.1],["stats",1.3]].forEach(function(p){
+      var n=document.getElementById(p[0]);
+      n.style.transition="opacity .9s ease, transform .9s cubic-bezier(.2,.7,.2,1)";
+      n.style.transitionDelay=(base + p[1] + .7)+"s";
+      requestAnimationFrame(function(){ n.style.opacity=1; n.style.transform="none"; });
+    });
+  }
+
+  var header = document.getElementById("header"), progress = document.getElementById("progress"), toTop = document.getElementById("toTop");
+  function onScroll(){
+    var y = window.scrollY, h = document.body.scrollHeight - innerHeight;
+    header.classList.toggle("shrink", y > 40);
+    progress.style.width = (h>0 ? (y/h*100) : 0) + "%";
+    toTop.classList.toggle("show", y > innerHeight*0.6);
+  }
+  window.addEventListener("scroll", onScroll, {passive:true}); onScroll();
+  toTop.addEventListener("click", function(){ window.scrollTo({top:0,behavior:"smooth"}); });
+
+  var menu = document.getElementById("menu"), nav = document.getElementById("nav");
+  menu.addEventListener("click", function(){ nav.classList.toggle("open"); });
+  nav.querySelectorAll("a").forEach(function(a){ a.addEventListener("click", function(){ nav.classList.remove("open"); }); });
+
+  var btn = document.getElementById("theme");
+  var sun = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>';
+  var moon = document.getElementById("icon-moon").outerHTML;
+  btn.addEventListener("click", function(){
+    var light = root.getAttribute("data-theme") === "light";
+    root.setAttribute("data-theme", light ? "dark" : "light");
+    btn.innerHTML = light ? moon : sun;
+  });
+
+  var navLinks = Array.prototype.slice.call(nav.querySelectorAll("a"));
+  var secs = navLinks.map(function(a){ return document.querySelector(a.getAttribute("href")); });
+  if("IntersectionObserver" in window){
+    var spy = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){
+          navLinks.forEach(function(a){ a.classList.remove("active"); });
+          var i = secs.indexOf(e.target);
+          if(i>-1) navLinks[i].classList.add("active");
+        }
+      });
+    }, {threshold:.4});
+    secs.forEach(function(s){ if(s) spy.observe(s); });
+  }
+
+  if("IntersectionObserver" in window && !reduce){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, {threshold:.16, rootMargin:"0px 0px -8% 0px"});
+    document.querySelectorAll(".reveal").forEach(function(n){ io.observe(n); });
+  } else {
+    document.querySelectorAll(".reveal").forEach(function(n){ n.classList.add("in"); });
+  }
+
+  var stats = document.getElementById("stats"), counted = false;
+  function runCount(){
+    if(counted) return; counted = true;
+    document.querySelectorAll(".stat .n").forEach(function(node){
+      var target = parseInt(node.getAttribute("data-target"),10), t0 = null, dur = 1400;
+      if(reduce){ node.textContent = target; return; }
+      function step(ts){
+        if(!t0) t0 = ts;
+        var p = Math.min((ts-t0)/dur, 1), eased = 1-Math.pow(1-p,3);
+        node.textContent = Math.round(eased*target);
+        if(p<1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    });
+  }
+  if("IntersectionObserver" in window){
+    new IntersectionObserver(function(e){ if(e[0].isIntersecting){ runCount(); } }, {threshold:.5}).observe(stats);
+  } else { runCount(); }
+
+  document.querySelectorAll(".proj").forEach(function(card){
+    card.addEventListener("pointermove", function(ev){
+      if(reduce) return;
+      var r = card.getBoundingClientRect(), x = (ev.clientX-r.left)/r.width, y = (ev.clientY-r.top)/r.height;
+      card.style.transform = "rotateY("+((x-.5)*9)+"deg) rotateX("+((.5-y)*9)+"deg) translateZ(6px)";
+      card.style.setProperty("--mx", (x*100)+"%"); card.style.setProperty("--my", (y*100)+"%");
+    });
+    card.addEventListener("pointerleave", function(){ card.style.transform = ""; });
+  });
+
+  var wisp = document.getElementById("wisp");
+  if(!reduce && matchMedia("(pointer:fine)").matches){
+    var tx=0, ty=0, wx=0, wy=0, active=false;
+    window.addEventListener("pointermove", function(e){
+      tx=e.clientX; ty=e.clientY;
+      if(!active){ active=true; wisp.style.opacity=".85"; }
+    });
+    (function follow(){
+      wx += (tx-wx)*0.16; wy += (ty-wy)*0.16;
+      wisp.style.left = wx+"px"; wisp.style.top = wy+"px";
+      requestAnimationFrame(follow);
+    })();
+  }
+
+  if(!reduce){
+    var c = document.getElementById("embers"), ctx = c.getContext("2d"), W, H, parts=[];
+    function size(){ W=c.width=innerWidth; H=c.height=innerHeight; }
+    size(); window.addEventListener("resize", size);
+    var COUNT = Math.min(48, Math.floor(innerWidth/24));
+    for(var i=0;i<COUNT;i++){
+      parts.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.6+0.4,s:Math.random()*0.5+0.15,d:Math.random()*0.6-0.3,a:Math.random()*0.5+0.15,t:Math.random()*Math.PI*2});
+    }
+    (function draw(){
+      ctx.clearRect(0,0,W,H);
+      var col = root.getAttribute("data-theme")==="light" ? "180,140,60" : "236,193,126";
+      for(var i=0;i<parts.length;i++){
+        var p=parts[i];
+        p.y-=p.s; p.t+=0.01; p.x+=Math.sin(p.t)*0.3+p.d*0.2;
+        if(p.y<-8){ p.y=H+8; p.x=Math.random()*W; }
+        var flick = p.a*(0.6+0.4*Math.sin(p.t*2));
+        ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+        ctx.fillStyle="rgba("+col+","+flick.toFixed(3)+")";
+        ctx.shadowBlur=6; ctx.shadowColor="rgba("+col+",0.5)"; ctx.fill();
+      }
+      requestAnimationFrame(draw);
+    })();
+  }
+
+  function build3DSword(){
+    var mount = document.getElementById("sword3d");
+    if(typeof THREE === "undefined"){ throw new Error("no three"); }
+    var w = mount.clientWidth, h = mount.clientHeight;
+    var renderer = new THREE.WebGLRenderer({alpha:true, antialias:true});
+    renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+    renderer.setSize(w,h); mount.appendChild(renderer.domElement);
+    var scene = new THREE.Scene();
+    var camera = new THREE.PerspectiveCamera(38, w/h, 0.1, 100);
+    camera.position.set(0,0,12.5);
+
+    var s = new THREE.Shape();
+    s.moveTo(0,6.2);
+    s.lineTo(0.06,5.9); s.lineTo(0.46,0.1); s.lineTo(1.15,0.1); s.lineTo(1.15,-0.32);
+    s.lineTo(0.42,-0.32); s.lineTo(0.13,-0.55); s.lineTo(0.13,-2.55); s.lineTo(0.32,-2.7);
+    s.lineTo(0.32,-3.05); s.lineTo(0,-3.32);
+    s.lineTo(-0.32,-3.05); s.lineTo(-0.32,-2.7); s.lineTo(-0.13,-2.55); s.lineTo(-0.13,-0.55);
+    s.lineTo(-0.42,-0.32); s.lineTo(-1.15,-0.32); s.lineTo(-1.15,0.1); s.lineTo(-0.46,0.1);
+    s.lineTo(-0.06,5.9); s.lineTo(0,6.2);
+    var geo = new THREE.ExtrudeGeometry(s, {depth:0.17, bevelEnabled:true, bevelThickness:0.06, bevelSize:0.05, bevelSegments:2, steps:1});
+    geo.center();
+    var mat = new THREE.MeshStandardMaterial({color:0xc9a45c, metalness:0.95, roughness:0.32, emissive:0x3a2a0e, emissiveIntensity:0.42});
+    var sword = new THREE.Mesh(geo, mat);
+    var group = new THREE.Group(); group.add(sword); group.rotation.z = 0.14; scene.add(group);
+
+    scene.add(new THREE.AmbientLight(0x3a2c16, 1.1));
+    var key = new THREE.PointLight(0xffd98a, 70, 60); key.position.set(6,8,9); scene.add(key);
+    var rim = new THREE.PointLight(0xc8884a, 45, 60); rim.position.set(-7,-3,6); scene.add(rim);
+    var sweep = new THREE.PointLight(0xfff0d0, 55, 40); sweep.position.set(0,0,8); scene.add(sweep);
+
+    var mx=0, my=0, tmx=0, tmy=0, drag=false, px=0, manual=0, clock=0;
+    mount.addEventListener("pointermove", function(e){
+      var r = mount.getBoundingClientRect();
+      tmx = ((e.clientX-r.left)/r.width-0.5)*2; tmy = ((e.clientY-r.top)/r.height-0.5)*2;
+      if(drag){ manual += (e.clientX-px)*0.012; px = e.clientX; }
+    });
+    mount.addEventListener("pointerdown", function(e){ drag=true; px=e.clientX; });
+    window.addEventListener("pointerup", function(){ drag=false; });
+
+    function render(){
+      clock += 0.01;
+      if(!reduce){
+        mx += (tmx-mx)*0.06; my += (tmy-my)*0.06;
+        group.rotation.y = clock*0.55 + manual + mx*0.5;
+        group.rotation.x = my*0.32;
+        sweep.position.x = Math.cos(clock*1.4)*5; sweep.position.y = Math.sin(clock*1.4)*5;
+      }
+      renderer.render(scene, camera);
+      if(!reduce) requestAnimationFrame(render);
+    }
+    render();
+    window.addEventListener("resize", function(){
+      var nw=mount.clientWidth, nh=mount.clientHeight;
+      camera.aspect=nw/nh; camera.updateProjectionMatrix(); renderer.setSize(nw,nh);
+    });
+  }
+  try { build3DSword(); }
+  catch(err){
+    var m = document.getElementById("sword3d"); if(m) m.style.display="none";
+    var f = document.getElementById("seal"); if(f) f.style.display="block";
+  }
+})();
+</script>
+</body>
+</html>
