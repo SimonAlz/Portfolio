@@ -72,8 +72,10 @@ nav.links a:hover::after,nav.links a.active::after{width:100%}
 #sword3d{width:min(440px,82vw);height:min(440px,52vh);position:relative;margin-bottom:6px;cursor:grab}
 #sword3d:active{cursor:grabbing}
 .seal-fallback{width:78px;height:78px;color:var(--grace);margin-bottom:24px}
-.hero h1{font-family:"Cinzel",serif;font-weight:800;font-size:clamp(3rem,11vw,7.6rem);line-height:.98;letter-spacing:.07em;
+.hero h1{font-family:"Cinzel",serif;font-weight:800;font-size:clamp(2.3rem,8.5vw,7.2rem);line-height:1.06;letter-spacing:.05em;padding:0 .1em;
+  display:flex;flex-wrap:wrap;justify-content:center;gap:0 .34em;
   background:linear-gradient(180deg,var(--ember) 0%,var(--grace) 45%,var(--grace-deep) 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 30px var(--glow))}
+.hero h1 .word{display:inline-flex;white-space:nowrap}
 .hero h1 .a{display:inline-block;opacity:0;transform:translateY(22px)}
 .hero .role{margin-top:24px;font-family:"Cinzel",serif;font-weight:500;font-size:clamp(.9rem,2.6vw,1.18rem);letter-spacing:.4em;text-transform:uppercase;color:var(--mist);opacity:0;transform:translateY(14px)}
 .hero .tagline{margin-top:28px;max-width:680px;font-size:1.32rem;font-style:italic;color:var(--parchment);opacity:0;transform:translateY(14px)}
@@ -180,7 +182,7 @@ footer .small{margin-top:11px;letter-spacing:.1em;font-family:"EB Garamond",seri
 .wisp{position:fixed;top:0;left:0;width:9px;height:9px;border-radius:50%;background:var(--ember);box-shadow:0 0 14px 3px var(--glow);pointer-events:none;z-index:70;transform:translate(-50%,-50%);transition:opacity .3s}
 .reveal{opacity:0;transform:translateY(36px);transition:opacity 1s cubic-bezier(.2,.7,.2,1),transform 1s cubic-bezier(.2,.7,.2,1)}
 .reveal.in{opacity:1;transform:none}
-.reveal.d1{transition-delay:.1s}.reveal.d2{transition-delay:.2s}.reveal.d3{transition-delay:.3s}.reveal.d4{transition-delay:.4s}.reveal.d5{transition-delay:.5s}
+.reveal.d1{transition-delay:.1s}.reveal.d2{transition-delay:.2s}.reveal.d3{transition-delay:.3s}.reveal.d4{transition-delay:.4s}.reveal.d5{transition-delay:.5s}.reveal.d6{transition-delay:.6s}
 
 #veil{position:fixed;inset:0;z-index:100;background:#050403;display:grid;place-items:center;transition:opacity 1.3s ease 1.4s,visibility 0s linear 2.7s}
 #veil.gone{opacity:0;visibility:hidden}
@@ -325,25 +327,31 @@ footer .small{margin-top:11px;letter-spacing:.1em;font-family:"EB Garamond",seri
           <p>A game built in Unity — gameplay and systems brought together into a playable whole.</p>
           <div class="pf"><span class="lang"><i></i>C# · Unity</span><span class="go">Open Repo<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17 17 7M9 7h8v8"/></svg></span></div>
         </a>
-        <a class="proj reveal d2" href="https://github.com/SimonAlz/Path-Planner" target="_blank" rel="noopener">
+        <a class="proj reveal d2" href="https://github.com/SimonAlz/Cat-Fighter" target="_blank" rel="noopener">
+          <span class="glare"></span>
+          <div class="ph"><h3>Cat-Fighter</h3><svg class="sw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/></svg></div>
+          <p>A Unity 2D action platformer demo — side-scrolling movement, combat, and platforming brought together.</p>
+          <div class="pf"><span class="lang"><i></i>C# · Unity</span><span class="go">Open Repo<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17 17 7M9 7h8v8"/></svg></span></div>
+        </a>
+        <a class="proj reveal d3" href="https://github.com/SimonAlz/Path-Planner" target="_blank" rel="noopener">
           <span class="glare"></span>
           <div class="ph"><h3>Path-Planner</h3><svg class="sw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/></svg></div>
           <p>A C++ pathfinding project — navigation and route planning across a traversable space.</p>
           <div class="pf"><span class="lang"><i></i>C++</span><span class="go">Open Repo<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17 17 7M9 7h8v8"/></svg></span></div>
         </a>
-        <a class="proj reveal d3" href="https://github.com/SimonAlz/DEV4-LevelRenderer" target="_blank" rel="noopener">
+        <a class="proj reveal d4" href="https://github.com/SimonAlz/DEV4-LevelRenderer" target="_blank" rel="noopener">
           <span class="glare"></span>
           <div class="ph"><h3>Level Renderer</h3><svg class="sw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/></svg></div>
           <p>A C++ graphics project rendering level geometry — low-level rendering and the pipeline behind it.</p>
           <div class="pf"><span class="lang"><i></i>C++</span><span class="go">Open Repo<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17 17 7M9 7h8v8"/></svg></span></div>
         </a>
-        <a class="proj reveal d4" href="https://github.com/SimonAlz/MarioLostLevels" target="_blank" rel="noopener">
+        <a class="proj reveal d5" href="https://github.com/SimonAlz/MarioLostLevels" target="_blank" rel="noopener">
           <span class="glare"></span>
           <div class="ph"><h3>Mario Lost Levels</h3><svg class="sw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/></svg></div>
           <p>An early platformer build — a side-scrolling game project and one of my first ventures into game-making.</p>
           <div class="pf"><span class="lang"><i></i>Game</span><span class="go">Open Repo<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17 17 7M9 7h8v8"/></svg></span></div>
         </a>
-        <a class="proj reveal d5" href="https://github.com/SimonAlz/Blackjack" target="_blank" rel="noopener">
+        <a class="proj reveal d6" href="https://github.com/SimonAlz/Blackjack" target="_blank" rel="noopener">
           <span class="glare"></span>
           <div class="ph"><h3>Blackjack</h3><svg class="sw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/></svg></div>
           <p>A playable Blackjack game — card logic, scoring, and the rules of the table in code.</p>
@@ -364,7 +372,7 @@ footer .small{margin-top:11px;letter-spacing:.1em;font-family:"EB Garamond",seri
       </div>
       <div class="timeline">
         <div class="entry reveal d1">
-          <svg class="node" viewBox="0 0 19 19" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M9.5 1l2.2 5.5 5.8.5-4.4 3.8 1.4 5.7L9.5 19l-5-2.5 1.4-5.7L1.5 7l5.8-.5z"/></svg>
+          <svg class="node" viewBox="0 0 19 19" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M9.5 1.6 17.4 9.5 9.5 17.4 1.6 9.5z"/><circle cx="9.5" cy="9.5" r="2.5" fill="currentColor" stroke="none"/></svg>
           <div class="meta">November 2022 — May 2024</div>
           <h3>Game Software Engineer</h3>
           <div class="org">King Show Games</div>
@@ -377,7 +385,7 @@ footer .small{margin-top:11px;letter-spacing:.1em;font-family:"EB Garamond",seri
           </ul>
         </div>
         <div class="entry reveal d2">
-          <svg class="node" viewBox="0 0 19 19" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M9.5 1l2.2 5.5 5.8.5-4.4 3.8 1.4 5.7L9.5 19l-5-2.5 1.4-5.7L1.5 7l5.8-.5z"/></svg>
+          <svg class="node" viewBox="0 0 19 19" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M9.5 1.6 17.4 9.5 9.5 17.4 1.6 9.5z"/><circle cx="9.5" cy="9.5" r="2.5" fill="currentColor" stroke="none"/></svg>
           <div class="meta">April 2022 — July 2022</div>
           <h3>Level Design, Gameplay &amp; UI Programming</h3>
           <div class="org">Lord of Kings</div>
@@ -427,7 +435,7 @@ footer .small{margin-top:11px;letter-spacing:.1em;font-family:"EB Garamond",seri
 
 <footer>
   <div class="wrap">
-    <div class="divider"><span class="rule"></span><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M20 4l4 12 12 4-12 4-4 12-4-12-12-4 12-4z"/></svg><span class="rule"></span></div>
+    <div class="divider"><span class="rule"></span><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M20 4 30 20 20 36 10 20z"/><path d="M20 12 25 20 20 28 15 20z"/></svg><span class="rule"></span></div>
     <p>Simon Alzate — Game Software Engineer</p>
     <p class="small">simonalzate992@gmail.com</p>
   </div>
@@ -451,9 +459,12 @@ footer .small{margin-top:11px;letter-spacing:.1em;font-family:"EB Garamond",seri
   });
 
   var name = "SIMON ALZATE", el = document.getElementById("name");
-  name.split("").forEach(function(ch){
-    var s = document.createElement("span");
-    s.className = "a"; s.textContent = ch === " " ? "\u00A0" : ch; el.appendChild(s);
+  name.split(" ").forEach(function(word){
+    var w = document.createElement("span"); w.className = "word";
+    word.split("").forEach(function(ch){
+      var s = document.createElement("span"); s.className = "a"; s.textContent = ch; w.appendChild(s);
+    });
+    el.appendChild(w);
   });
   var base = reduce ? 0 : 1.6;
   if(reduce){
